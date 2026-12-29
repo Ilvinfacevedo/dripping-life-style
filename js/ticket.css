@@ -1,0 +1,10 @@
+@font-face{font-family:'Familjen Grotesk';font-weight:400;font-display:swap;src:url(../f/familjen-400.woff2)}
+@font-face{font-family:'Familjen Grotesk';font-weight:500;font-display:swap;src:url(../f/familjen-500.woff2)}
+@font-face{font-family:'Familjen Grotesk';font-weight:700;font-display:swap;src:url(../f/familjen-700.woff2)}
+@font-face{font-family:'Pinyon Script';font-weight:400;font-display:swap;src:url(../f/pinyon-400.woff2)}
+/* ticket: papel con borde picado arriba y abajo */
+.tk{position:relative;text-align:left;background:#fff;color:#111;width:min(100%,400px);margin:8px auto;padding:22px 22px 26px;font-size:16px;line-height:1.35}
+.tk:before,.tk:after{content:"";position:absolute;left:0;right:0;height:8px;background:linear-gradient(135deg,#fff 50%,#0000 50.5%) 0 0/16px 8px repeat-x,linear-gradient(225deg,#fff 50%,#0000 50.5%) 0 0/16px 8px repeat-x}.tk:after{top:100%}.tk:before{bottom:100%;transform:scaleY(-1)}
+.tk-m{font:400 54px/1.1 'Pinyon Script',cursive;text-align:center;margin-bottom:4px}.tk h3{font-size:30px;line-height:1.1;letter-spacing:-.03em;text-align:center;font-weight:700}.tk-f{text-align:center;color:#555;font-size:15px;margin-top:4px}
+.tk table{width:100%;border-collapse:collapse;margin-top:18px;border-top:1px dashed #111;border-bottom:1px dashed #111}.tk th{font-weight:400;font-size:14px;color:#555;text-align:left;padding:10px 6px 2px 0}.tk td{padding:6px 6px 6px 0;font-weight:500;white-space:normal;vertical-align:top;overflow-wrap:anywhere}.tk tr:last-child td{padding-bottom:12px}.tk th:last-child,.tk td:last-child{text-align:right;padding-right:0;white-space:nowrap;font-weight:700}.tk th:last-child{font-weight:400}
+.tk dl{margin:0;padding:12px 0}.tk dl div{display:flex;justify-content:space-between;gap:16px;padding:3px 0}.tk dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}.tk-s{border-bottom:1px dashed #111}.tk .tk-t{font-weight:700;font-size:22px;padding-top:8px}.tk-c dt{color:#555}.tk-c dd{font-weight:500}
