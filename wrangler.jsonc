@@ -1,0 +1,6 @@
+{
+	// Cloudflare publica la carpeta tal como está; no hay nada que compilar
+	"name": "dripping-life-style",
+	"compatibility_date": "2026-12-29",
+	"assets": { "directory": "." }
+}
