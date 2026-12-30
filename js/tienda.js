@@ -15,7 +15,7 @@ let AV=[],av=0,avt;function aviso(d=0){const a=$('#aviso'),p=$('#aviso p');a.hid
 $$('#aviso button').forEach((b,k)=>b.onclick=()=>aviso(k?1:-1));
 
 /* pone en la página lo que viene del panel */
-function publico(d){CFG={...CFG,...d};const ig=enlace(CFG.instagram),g=enlace(CFG.grupo)||ig;$('#gp').hidden=!g;$('#gp').href=g;const m=$('#menu .pie a');if(m){m.hidden=!ig;m.href=ig}const f=enlace(CFG.portada)||'img/portada.webp',h=$('.hero .ft');if(h.getAttribute('src')!=f)h.src=f}
+function publico(d){CFG={...CFG,...d};const ig=enlace(CFG.instagram),g=enlace(CFG.grupo)||ig;$('#gp').hidden=!g;$('#gp').href=g;const m=$('#menu .pie a');if(m){m.hidden=!ig;m.href=ig}const f=enlace(CFG.portada)||'img/portada-negra.webp',h=$('.hero .ft');if(h.getAttribute('src')!=f)h.src=f}
 const TIPOS=['pantalones','overoles','shorts','hoodies'],lis=(a,f)=>(Array.isArray(a)?a:[]).map(x=>typeof x=='string'?{f:x,t:''}:x).filter(x=>x&&enlace(x.f)).slice(0,f);
 const usuario=()=>((enlace(CFG.instagram).match(/instagram\.com\/([\w.]+)/)||[])[1]||'');
 /* más fotos de estas dos; si subes otras en el panel, salen las tuyas */
