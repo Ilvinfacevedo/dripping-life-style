@@ -127,6 +127,8 @@ function Joya(lienzo, relieve, brillos, quieto) {
       const l = i == N ? D : P, dx = B[0] - A[0], dy = B[1] - A[1], dz = B[2] - A[2], d = Math.hypot(dx, dy, dz) || 1e-6, f = (d - l) / d / W;
       A[0] += dx * f * w[i]; A[1] += dy * f * w[i]; A[2] += dz * f * w[i]; B[0] -= dx * f * w[i + 1]; B[1] -= dy * f * w[i + 1]; B[2] -= dz * f * w[i + 1];
     }
+    // ningún eslabón puede quedar doblado hacia arriba: si pasa, se estira hacia abajo ahí mismo
+    for (let i = 0; i <= N; i++) { const A = p[i], B = p[i + 1], l = (i == N ? D : P) * .97; if (w[i + 1] && B[1] - A[1] < l) B[1] = a[i + 1][1] = A[1] + l; }
     const B = p[N + 1], A = p[N]; fi = Math.atan2(B[0] - A[0], B[1] - A[1]); te = Math.atan2(B[2] - A[2], B[1] - A[1]);
     const an = Math.hypot(fi, te), TOPE = .10; // nunca pasa de 6 grados
     if (an > TOPE) { const f = TOPE / an; for (let i = 0; i <= N + 1; i++) for (const k of [0, 2]) { p[i][k] *= f; a[i][k] = p[i][k] - (p[i][k] - a[i][k] * f) * .5; } fi *= f; te *= f; }
@@ -180,7 +182,7 @@ function Joya(lienzo, relieve, brillos, quieto) {
   let alto = 184;
   const J = {
     baja() { if (lienzo.width <= AN * 1.25) return false; lienzo.width = AN * 1.25; lienzo.height = AL * 1.25; dibuja(alto); return true; }, // cambiar el tamaño borra el lienzo: se pinta otra vez ahí mismo
-    paso(dt, c, h, ancho) { u = ancho / .94 * (.52 + .48 * Math.max(0, Math.min(1, (h - 46) / 138))); resto = Math.min(resto + dt, .05); while (resto >= H) { pasoFis(c, h); resto -= H; } dibuja(alto = h); },
+    paso(dt, c, h, ancho) { u = ancho / .94 * (.52 + .48 * Math.max(0, Math.min(1, (h - 46) / 138))); resto = Math.min(resto + dt, .12); while (resto >= H) { pasoFis(c, h); resto -= H; } dibuja(alto = h); },
     golpe(x, z, g) { const e = largo / 195 * H * Math.max(0, 1 - Math.hypot(fi, te) / .12); for (let i = 0; i <= N + 1; i++) if (p[i][1] > 0) { a[i][0] -= x * e * Math.min(1, p[i][1] / largo + .15); a[i][2] -= z * e; } vy += g; },
     ang: () => Math.hypot(fi, te) * 57.3, lado: () => fi * 57.3, estira() { let m = 0; for (let i = 0; i < N; i++) if (p[i + 1][1] > 0) m = Math.max(m, Math.hypot(...p[i].map((v, k) => v - p[i + 1][k])) / (PASO * u)); return m; },
     // recién pintado: ¿hay cadena arriba y dije abajo?
