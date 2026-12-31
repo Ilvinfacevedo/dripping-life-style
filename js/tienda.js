@@ -27,7 +27,6 @@ function monta(d){publico(d);P=d.productos.map(p=>{const f=p.fotos.filter(enlace
  $('.hero h1').textContent=CFG.titulo||'';$('.hero p').textContent=CFG.frase||'';$('#vd').textContent=CFG.boton||'Ver';$('#marca h2').textContent=CFG.marcaTitulo||'';$('#marca p').textContent=CFG.marcaTexto||'';
  const cs=[...new Set(P.map(p=>p.c).filter(Boolean))];$('#cir').hidden=!cs.length;$('#cir').innerHTML=cs.map(c=>{const u=enlace((CFG.circulos||{})[c]),k=limpia(c),q=P.find(p=>p.c==c&&p.fotos.length);return`<a href="#prendas" data-c="${esc(c)}"><span>${u?`<img class="ll" src="${esc(u)}" alt="">`:TIPOS.includes(k)?`<img src="img/c-${k}.webp" alt="">`:q?`<img class="ll" src="${esc(q.fotos[0])}" alt="">`:''}</span>${esc(c)}</a>`}).join('');
  const D=P.filter(p=>p.drop&&p.fotos.length);$('#drop').hidden=!D.length;$('#drop').innerHTML=D.map(p=>`<a href="${esc(dir(p))}" data-p="${p.id}">${im(p)}<div><h2>${esc(p.n)}</h2><span class="btn cre">Ver prenda</span></div></a>`).join('');
- const co=[...new Set(P.map(p=>p.color).filter(Boolean))],us=new Set;$('#colores').hidden=co.length<2;$('#col').innerHTML=co.map(c=>{const L=P.filter(p=>p.color==c&&p.fotos.length),h=tono(c);return L.length?`<a href="#prendas" data-co="${esc(c)}">${im(L.find(p=>!p.drop)||L[0])}<span style="--k:${h};color:${claro(h)?'#111':'#fff'}">${esc(c)}${sv('<circle cx="10" cy="10" r="9.200"/><path d="M6.500 10h7M11 7.500l2.500 2.500-2.500 2.500"/>',22)}</span></a>`:''}).join('');
  /* "Lo más pedido" solo sale cuando hay ventas confirmadas de verdad */
  const top=P.filter(p=>p.top).sort((a,b)=>a.top-b.top),de=[...top,...P.filter(p=>!p.top&&!p.drop),...P.filter(p=>!p.top&&p.drop)].slice(0,6);$('#destacado').hidden=!de.length;$('#destacado h2').textContent=top.length?'Lo más pedido':'Destacado';$('#des').innerHTML=de.map(p=>carta(p,p.top&&p.top<4?'Más pedido':p.drop?'Nuevo':'')).join('');
  const an=enlace(CFG.ancha)||'img/ancha.webp',ai=$('.anc img');if(ai.getAttribute('src')!=an)ai.src=an;
@@ -42,17 +41,17 @@ function centra(k){const g=$('#gir'),H=[...g.children];if(!H.length)return;if(k!
 $('#gir').addEventListener('scroll',()=>centra(),{passive:true});
 
 /* colección */
-let fil={},todo=false;const cumple=p=>(!fil.c||p.c==fil.c)&&(!fil.co||p.color==fil.co);
-function pinta(){const L=P.filter(cumple),f=fil.c||fil.co;$('#tp').textContent=f||'Ropa';$('#fq').innerHTML=f?'<button class="ln" data-todo>Ver toda la ropa</button>':'';const c=f||todo?L.length:4;$('#gr').innerHTML=L.slice(0,c).map(p=>carta(p)).join('');$('#vt').hidden=L.length<=c;$('#prendas').hidden=!P.length}
+let fil={},todo=false;const cumple=p=>(!fil.c||p.c==fil.c);
+function pinta(){const L=P.filter(cumple),f=fil.c;$('#tp').textContent=f||'Ropa';$('#fq').innerHTML=f?'<button class="ln" data-todo>Ver toda la ropa</button>':'';const c=f||todo?L.length:4;$('#gr').innerHTML=L.slice(0,c).map(p=>carta(p)).join('');$('#vt').hidden=L.length<=c;$('#prendas').hidden=!P.length}
 /* lo que aún no se ve entra suave cuando le toca; lo que ya está a la vista no se mueve */
 const llega='IntersectionObserver'in window&&!calma?new IntersectionObserver(L=>L.forEach(e=>{if(!e.isIntersecting&&e.boundingClientRect.top>0)return;const x=e.target;llega.unobserve(x);x.classList.add('ok');setTimeout(()=>x.classList.remove('ent','ok'),1700)}),{rootMargin:'0px 0px -5% 0px'}):null;
-function suave(){if(llega)$$('#cir a,#drop a,.ti,#col,#des,.anc,.fra,#gir,.ins,#gr .pz,.dts>div').forEach(x=>{if(x.classList.contains('ent')||x.getBoundingClientRect().top<innerHeight)return;const k=x.matches('#cir a,#gr .pz')?[...x.parentNode.children].indexOf(x)%(x.matches('.pz')?2:6):0;x.style.setProperty('--r2',k*.1+'s');x.classList.add('ent');llega.observe(x)})}
+function suave(){if(llega)$$('#cir a,#drop a,.ti,#des,.anc,.fra,#gir,.ins,#gr .pz,.dts>div').forEach(x=>{if(x.classList.contains('ent')||x.getBoundingClientRect().top<innerHeight)return;const k=x.matches('#cir a,#gr .pz')?[...x.parentNode.children].indexOf(x)%(x.matches('.pz')?2:6):0;x.style.setProperty('--r2',k*.1+'s');x.classList.add('ent');llega.observe(x)})}
 const filtra=(f,t)=>{fil=f;todo=!!t;pinta();casa('prendas')};
 $('#vt').onclick=()=>{todo=true;const n=$$('#gr .pz').length;pinta();suave();const a=$$('#gr .no')[n];if(a)a.focus({preventScroll:true})};
 $('#vd').onclick=()=>casa(P.some(p=>p.drop)?'drop':'prendas');$('#ba').onclick=()=>$('#cir').scrollIntoView();
-document.addEventListener('click',e=>{const t=e.target,b=t.closest('[data-p],[data-mas],[data-c],[data-co],[data-todo],[data-x]');if(t.tagName=='DIALOG')return t.close();if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const t=e.target,b=t.closest('[data-p],[data-mas],[data-c],[data-todo],[data-x]');if(t.tagName=='DIALOG')return t.close();if(!b)return;const d=b.dataset;
  if('x' in d){b.closest('dialog').close();return}if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
- if(d.mas)return rapida(d.mas);if('todo' in d)return filtra({},true);if(d.c)return filtra({c:d.c});if(d.co)return filtra({co:d.co});const p=P.find(p=>p.id==d.p);if(!p)return;const D=b.closest('dialog');if(D)D.close();if(!bo.classList.contains('pv'))yCasa=scrollY;history.pushState(null,'',dir(p));ruta()});
+ if(d.mas)return rapida(d.mas);if('todo' in d)return filtra({},true);if(d.c)return filtra({c:d.c});const p=P.find(p=>p.id==d.p);if(!p)return;const D=b.closest('dialog');if(D)D.close();if(!bo.classList.contains('pv'))yCasa=scrollY;history.pushState(null,'',dir(p));ruta()});
 
 /* página de cada prenda, con su propio enlace */
 let act=null,sel=null,yCasa=0;
