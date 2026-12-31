@@ -41,7 +41,7 @@ function Joya(lienzo, relieve, brillos, quieto) {
   const VD = `#version 300 es
   layout(location=0)in vec2 a;uniform mat3 M;uniform vec3 T;uniform vec2 D;uniform float Z;uniform float B;out vec2 u;${PROY}
   void main(){u=mix(vec2(-B),vec2(1.+B),a);gl_Position=proy(T+M*vec3((u.x-.583)*D.x,(u.y+.0124)*D.y,Z));}`;
-  const placa = prog(VD, LUZ + `in vec2 u;uniform sampler2D t;uniform mat3 M;uniform float canto;out vec4 s;
+  const placa = prog(VD, LUZ + `in vec2 u;uniform sampler2D t;uniform mat3 M;uniform mat3 K;uniform float canto;out vec4 s;
   void main(){
     vec3 hon=vec3(.17,.19,.225)*(1.25-.5*u.y);vec4 k=vec4(0);vec2 dx=dFdx(u)*.25,dy=dFdy(u)*.25;
     for(int i=0;i<4;i++){
@@ -51,7 +51,7 @@ function Joya(lienzo, relieve, brillos, quieto) {
       if(canto>0.)c=vec3(.20,.23,.27)*(1.3-canto*.7);
       else if(m.b>.5){float ao=(m.b-.5)*2.;vec3 h=M*n;c=mix(hon+.10*h.x,mix(plata(h,1.,.40+.10*(u.y-.5)),vec3(.74,.77,.81),.34),smoothstep(.05,.75,ao));}
       else{float ao=(.5-m.b)*2.;
-        vec3 f=vec3(gema(M*vec3(n.xy*.97,n.z)),gema(M*n),gema(M*vec3(n.xy*1.035,n.z)));
+        vec3 f=vec3(gema(K*(M*vec3(n.xy*.97,n.z))),gema(K*(M*n)),gema(K*(M*vec3(n.xy*1.035,n.z))));
         c=mix(hon,f*vec3(.95,.985,1.03),smoothstep(.02,.8,ao));}
       k+=vec4(min(c,1.),1.)*m.a;}
     k/=4.;if(k.a<.02)discard;gl_FragDepth=k.a>.5?gl_FragCoord.z:1.;s=k;}`);
@@ -61,8 +61,11 @@ function Joya(lienzo, relieve, brillos, quieto) {
   float a=0.;for(int i=0;i<49;i++){vec2 q=u+(vec2(i%7,i/7)-3.)*vec2(.021,.011);a+=(q.x<0.||q.x>1.||q.y<0.||q.y>1.)?0.:textureLod(t,q,3.5).a;}
   a*=e.x*e.y*.26/49.;s=vec4(vec3(.07,.06,.09)*a,a);}`);
   const chispa = prog(`#version 300 es
-  layout(location=0)in vec4 a;uniform mat3 M;uniform vec3 T;uniform vec2 D;uniform vec3 G;uniform float P;out float f;${PROY}
+  layout(location=0)in vec4 a;uniform mat3 M;uniform vec3 T;uniform vec2 D;uniform vec3 G;uniform float P;uniform float W;out float f;${PROY}
   void main(){float h=sin(G.x*9.+G.y*13.+G.z*11.+a.w*6.283);f=pow(max(h,0.),34.)*a.z;
+    // cada diamante destella a su tiempo, y cada 6 s un reflejo cruza el dije y los enciende en orden
+    float l=pow(max(sin(W*(.95+.5*fract(a.w*7.3))+a.w*39.),0.),30.),r=fract(W/6.)*3.2-.6-(a.x*.5+a.y);
+    f=max(f,max(l,.95*exp(-r*r*70.))*a.z);
     gl_Position=proy(T+M*vec3((a.x-.583)*D.x,(a.y+.0124)*D.y,3.));gl_PointSize=P*(.35+.65*f)*(f<.04?0.:1.);}`, `#version 300 es
   precision highp float;in float f;out vec4 s;
   void main(){vec2 p=abs(gl_PointCoord*2.-1.);float c=exp(-p.x*16.-p.y*3.2)+exp(-p.y*16.-p.x*3.2)+.9*exp(-dot(p,p)*34.);
@@ -126,7 +129,7 @@ function Joya(lienzo, relieve, brillos, quieto) {
     const an = Math.hypot(fi, te), TOPE = .10; // nunca pasa de 6 grados
     if (an > TOPE) { const f = TOPE / an; for (let i = 0; i <= N + 1; i++) for (const k of [0, 2]) { p[i][k] *= f; a[i][k] = p[i][k] - (p[i][k] - a[i][k] * f) * .5; } fi *= f; te *= f; }
     const y1 = quieto ? .1 : .15 * Math.sin(t * .5) + .04 * Math.sin(t * .9 + 1);
-    vy += ((y1 - yaw) * 5 - vy * 3) * H; yaw += vy * H;
+    vy += ((y1 - yaw) * 5 - vy * 3) * H; yaw += vy * H; if (quieto) { yaw = y1; vy = 0; }
   }
   const rot = (f, e, y) => { // Rz(-f)·Rx(e)·Ry(y), por columnas
     const cf = Math.cos(f), sf = -Math.sin(f), ce = Math.cos(e), se = Math.sin(e), cy = Math.cos(y), sy = Math.sin(y);
@@ -167,9 +170,10 @@ function Joya(lienzo, relieve, brillos, quieto) {
     }
     gl.uniform4f(eslabon.u.O, 0, 0, 0, 0); herraje();
     fijo(mG, 0, .45 * ue, -h * .014, .185 * ue); // soldadura entre argolla y punta
-    comun(placa); gl.uniform1f(placa.u.B, 0); gl.bindVertexArray(cua);
+    comun(placa); gl.uniformMatrix3fv(placa.u.K, false, solo || quieto ? rot(0, 0, 0) : rot(.05 * Math.sin(t * .8), .07 * Math.sin(t * .63 + 1), .24 * Math.sin(t * .9))); // la luz se pasea por las piedras aunque el dije esté quieto
+    gl.uniform1f(placa.u.B, 0); gl.bindVertexArray(cua);
     for (let i = 5; i >= 0; i--) { gl.uniform1f(placa.u.canto, i ? i / 5 : 0); gl.uniform1f(placa.u.Z, -i * h * .0065); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-    if (!solo) { gl.disable(gl.DEPTH_TEST); comun(chispa); gl.uniform3f(chispa.u.G, yaw, te, fi); gl.uniform1f(chispa.u.P, h * .17 * lienzo.width / AN); gl.bindVertexArray(pun); gl.drawArrays(gl.POINTS, 0, elegidos.length); }
+    if (!solo) { gl.disable(gl.DEPTH_TEST); comun(chispa); gl.uniform3f(chispa.u.G, yaw, te, fi); gl.uniform1f(chispa.u.P, h * .25 * lienzo.width / AN); gl.uniform1f(chispa.u.W, quieto ? 0 : t); gl.bindVertexArray(pun); gl.drawArrays(gl.POINTS, 0, elegidos.length); }
   }
   const J = {
     baja() { if (lienzo.width <= AN * 1.25) return false; lienzo.width = AN * 1.25; lienzo.height = AL * 1.25; return true; },
