@@ -1,3 +1,3 @@
 /* Corre antes de pintar nada: si ya estaba dentro, la pantalla de espera ni aparece. Si no, espera la respuesta del servidor */
 var YA=null;if(location.hash!='#cerrada')try{YA=JSON.parse(sessionStorage.getItem('dl_clave')&&sessionStorage.getItem('dl_tienda')||localStorage.getItem('dl_tienda'))}catch(e){}
-if(YA&&YA.productos)document.body.className=/^#prenda-/.test(location.hash)?'pv':'';else YA=null;
+if(YA&&YA.productos)document.body.className=/^#prenda-/.test(location.hash)?'pv':'';else{YA=null;/* primera visita: enseña el esqueleto de la tienda mientras llega. #cerrada y #entrar siguen esperando en negro */if(!/^#(cerrada|entrar)$/.test(location.hash))document.body.className=/^#prenda-/.test(location.hash)?'carga pv':'carga'}
