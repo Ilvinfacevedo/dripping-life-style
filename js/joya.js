@@ -105,9 +105,9 @@ function Joya(lienzo, relieve, brillos, quieto) {
   function pasoFis(c, h) {
     const P = PASO * u, y0 = c - N * P, D = h * .634 + u * .57; const L0 = largo; largo = Math.max(30, c + D); t += H;
     if (hecho && largo != L0) { const f = largo / L0; for (let i = 0; i <= N + 1; i++) for (const k of [0, 2]) { p[i][k] *= f; a[i][k] *= f; } } // al cambiar de largo conserva el ángulo
-    const ax = quieto ? 0 : 46 * Math.sin(t * .83) + 34 * Math.sin(t * 2.1 + 1), az = quieto ? 0 : 60 * Math.sin(t * .61 + 2);
+    const ax = quieto ? 0 : 38 * Math.sin(t * .62) + 9 * Math.sin(t * 1.05 + 1), az = quieto ? 0 : 30 * Math.sin(t * .47 + 2);
     const vel = cAnt == null ? 0 : Math.abs(c - cAnt) / H; cAnt = c; // al recogerse frena, para que no se dispare
-    const am = Math.exp(-H * (.95 + 70 * Math.max(0, Math.hypot(fi, te) - .09) + Math.min(14, vel * .05)));
+    const am = Math.exp(-H * (1.9 + 70 * Math.max(0, Math.hypot(fi, te) - .09) + Math.min(14, vel * .05)));
     const w = [];
     for (let i = 0; i <= N + 1; i++) {
       const q = p[i], o = a[i], yr = y0 + i * P;
@@ -125,8 +125,8 @@ function Joya(lienzo, relieve, brillos, quieto) {
     const B = p[N + 1], A = p[N]; fi = Math.atan2(B[0] - A[0], B[1] - A[1]); te = Math.atan2(B[2] - A[2], B[1] - A[1]);
     const an = Math.hypot(fi, te), TOPE = .10; // nunca pasa de 6 grados
     if (an > TOPE) { const f = TOPE / an; for (let i = 0; i <= N + 1; i++) for (const k of [0, 2]) { p[i][k] *= f; a[i][k] = p[i][k] - (p[i][k] - a[i][k] * f) * .5; } fi *= f; te *= f; }
-    const y1 = quieto ? .1 : .20 * Math.sin(t * .72) + .09 * Math.sin(t * 1.7 + 1);
-    vy += ((y1 - yaw) * 7 - vy * 1.1) * H; yaw += vy * H;
+    const y1 = quieto ? .1 : .15 * Math.sin(t * .5) + .04 * Math.sin(t * .9 + 1);
+    vy += ((y1 - yaw) * 5 - vy * 3) * H; yaw += vy * H;
   }
   const rot = (f, e, y) => { // Rz(-f)·Rx(e)·Ry(y), por columnas
     const cf = Math.cos(f), sf = -Math.sin(f), ce = Math.cos(e), se = Math.sin(e), cy = Math.cos(y), sy = Math.sin(y);
