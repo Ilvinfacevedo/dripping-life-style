@@ -62,10 +62,11 @@ function Joya(lienzo, relieve, brillos, quieto) {
   a*=e.x*e.y*.26/49.;s=vec4(vec3(.07,.06,.09)*a,a);}`);
   const chispa = prog(`#version 300 es
   layout(location=0)in vec4 a;uniform mat3 M;uniform vec3 T;uniform vec2 D;uniform vec3 G;uniform float P;uniform float W;out float f;${PROY}
+  float azar(float p,float q){return fract(sin(mod(p*12.9898+q*78.233,6.2832))*43758.547);}
   void main(){float h=sin(G.x*9.+G.y*13.+G.z*11.+a.w*6.283);f=pow(max(h,0.),34.)*a.z;
-    // cada diamante destella a su tiempo, y cada 6 s un reflejo cruza el dije y los enciende en orden
-    float l=pow(max(sin(W*(.95+.5*fract(a.w*7.3))+a.w*39.),0.),30.),r=fract(W/6.)*3.2-.6-(a.x*.5+a.y);
-    f=max(f,max(l,.95*exp(-r*r*70.))*a.z);
+    // destellos al azar: en cada turno la piedra decide si brilla, cuándo, cuánto dura y con qué fuerza. Sube rápido y se apaga despacio
+    float x=W/(1.5+2.2*azar(a.w,7.))+azar(a.w,3.),n=floor(x),z=(fract(x)-.4*azar(n+.5,a.w))/(.22+.36*azar(n+.2,a.w));
+    if(azar(n,a.w)<.3&&z>0.&&z<1.)f=max(f,pow(sin(3.1416*pow(z,.55)),2.)*(.4+.6*azar(n+.8,a.w))*a.z);
     gl_Position=proy(T+M*vec3((a.x-.583)*D.x,(a.y+.0124)*D.y,3.));gl_PointSize=P*(.35+.65*f)*(f<.04?0.:1.);}`, `#version 300 es
   precision highp float;in float f;out vec4 s;
   void main(){vec2 p=abs(gl_PointCoord*2.-1.);float c=exp(-p.x*16.-p.y*3.2)+exp(-p.y*16.-p.x*3.2)+.9*exp(-dot(p,p)*34.);
@@ -92,7 +93,7 @@ function Joya(lienzo, relieve, brillos, quieto) {
   };
   const datos = (a, n) => { const o = gl.createVertexArray(); gl.bindVertexArray(o); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, n, gl.FLOAT, false, 0, 0); return o; };
   const mE = malla(R, L, r, .85), mA = malla(.40, 0, .12, 0), mS = malla(.42, 0, .13, 0), mG = malla(.0001, 0, 1, 0), cua = datos([0, 0, 1, 0, 0, 1, 1, 1], 2);
-  const elegidos = brillos.filter((_, i) => i % 2 == 0), pun = datos(elegidos.flatMap((b, i) => [b[0], b[1], b[2], (i * .618) % 1]), 4);
+  const elegidos = brillos, azarIni = Math.random() * 600, pun = datos(elegidos.flatMap((b, i) => [b[0], b[1], b[2], (i * .618) % 1]), 4);
   const tex = gl.createTexture(); let lista = false; const im = new Image();
   im.onload = () => {
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -173,7 +174,7 @@ function Joya(lienzo, relieve, brillos, quieto) {
     comun(placa); gl.uniformMatrix3fv(placa.u.K, false, solo || quieto ? rot(0, 0, 0) : rot(.05 * Math.sin(t * .8), .07 * Math.sin(t * .63 + 1), .24 * Math.sin(t * .9))); // la luz se pasea por las piedras aunque el dije esté quieto
     gl.uniform1f(placa.u.B, 0); gl.bindVertexArray(cua);
     for (let i = 5; i >= 0; i--) { gl.uniform1f(placa.u.canto, i ? i / 5 : 0); gl.uniform1f(placa.u.Z, -i * h * .0065); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-    if (!solo) { gl.disable(gl.DEPTH_TEST); comun(chispa); gl.uniform3f(chispa.u.G, yaw, te, fi); gl.uniform1f(chispa.u.P, h * .25 * lienzo.width / AN); gl.uniform1f(chispa.u.W, quieto ? 0 : t); gl.bindVertexArray(pun); gl.drawArrays(gl.POINTS, 0, elegidos.length); }
+    if (!solo) { gl.disable(gl.DEPTH_TEST); comun(chispa); gl.uniform3f(chispa.u.G, yaw, te, fi); gl.uniform1f(chispa.u.P, h * .25 * lienzo.width / AN); gl.uniform1f(chispa.u.W, quieto ? 0 : t + azarIni); gl.bindVertexArray(pun); gl.drawArrays(gl.POINTS, 0, elegidos.length); }
   }
   const J = {
     baja() { if (lienzo.width <= AN * 1.25) return false; lienzo.width = AN * 1.25; lienzo.height = AL * 1.25; return true; },
