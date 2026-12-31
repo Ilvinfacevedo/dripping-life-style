@@ -1,7 +1,8 @@
 /* La joya: cadena y dije en 3D (WebGL2) con física de eslabones. Si el equipo no puede, queda la versión en imagen. */
 function Joya(lienzo, relieve, brillos, quieto) {
-  const gl = lienzo.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
+  const gl = lienzo.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
+  if (/swiftshader|llvmpipe|basic render|software/i.test(gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info') ? 37446 : gl.RENDERER))) return null; // sin tarjeta gráfica: mejor la imagen, que va fluida
   const AN = 320, AL = 430, dpr = Math.min(2.5, Math.max(1.5, devicePixelRatio || 1));
   lienzo.width = AN * dpr; lienzo.height = AL * dpr;
   const LUZ = `#version 300 es
