@@ -66,7 +66,7 @@ function Joya(lienzo, relieve, brillos, quieto) {
   void main(){float h=sin(G.x*9.+G.y*13.+G.z*11.+a.w*6.283);f=pow(max(h,0.),34.)*a.z;
     // destellos al azar: en cada turno la piedra decide si brilla, cuándo, cuánto dura y con qué fuerza. Sube rápido y se apaga despacio
     float x=W/(1.5+2.2*azar(a.w,7.))+azar(a.w,3.),n=floor(x),z=(fract(x)-.4*azar(n+.5,a.w))/(.22+.36*azar(n+.2,a.w));
-    if(azar(n,a.w)<.3&&z>0.&&z<1.)f=max(f,pow(sin(3.1416*pow(z,.55)),2.)*(.4+.6*azar(n+.8,a.w))*a.z);
+    if(azar(n,a.w)<.3&&z>0.&&z<1.)f=max(f,pow(abs(sin(3.1416*pow(z,.55))),2.)*(.4+.6*azar(n+.8,a.w))*a.z);
     gl_Position=proy(T+M*vec3((a.x-.583)*D.x,(a.y+.0124)*D.y,3.));gl_PointSize=P*(.35+.65*f)*(f<.04?0.:1.);}`, `#version 300 es
   precision highp float;in float f;out vec4 s;
   void main(){vec2 p=abs(gl_PointCoord*2.-1.);float c=exp(-p.x*16.-p.y*3.2)+exp(-p.y*16.-p.x*3.2)+.9*exp(-dot(p,p)*34.);
@@ -176,11 +176,14 @@ function Joya(lienzo, relieve, brillos, quieto) {
     for (let i = 5; i >= 0; i--) { gl.uniform1f(placa.u.canto, i ? i / 5 : 0); gl.uniform1f(placa.u.Z, -i * h * .0065); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     if (!solo) { gl.disable(gl.DEPTH_TEST); comun(chispa); gl.uniform3f(chispa.u.G, yaw, te, fi); gl.uniform1f(chispa.u.P, h * .25 * lienzo.width / AN); gl.uniform1f(chispa.u.W, quieto ? 0 : t + azarIni); gl.bindVertexArray(pun); gl.drawArrays(gl.POINTS, 0, elegidos.length); }
   }
+  let alto = 184;
   const J = {
-    baja() { if (lienzo.width <= AN * 1.25) return false; lienzo.width = AN * 1.25; lienzo.height = AL * 1.25; return true; },
-    paso(dt, c, h, ancho) { u = ancho / .94 * (.52 + .48 * Math.max(0, Math.min(1, (h - 46) / 138))); resto = Math.min(resto + dt, .05); while (resto >= H) { pasoFis(c, h); resto -= H; } dibuja(h); },
+    baja() { if (lienzo.width <= AN * 1.25) return false; lienzo.width = AN * 1.25; lienzo.height = AL * 1.25; dibuja(alto); return true; }, // cambiar el tamaño borra el lienzo: se pinta otra vez ahí mismo
+    paso(dt, c, h, ancho) { u = ancho / .94 * (.52 + .48 * Math.max(0, Math.min(1, (h - 46) / 138))); resto = Math.min(resto + dt, .05); while (resto >= H) { pasoFis(c, h); resto -= H; } dibuja(alto = h); },
     golpe(x, z, g) { const e = largo / 195 * H * Math.max(0, 1 - Math.hypot(fi, te) / .12); for (let i = 0; i <= N + 1; i++) if (p[i][1] > 0) { a[i][0] -= x * e * Math.min(1, p[i][1] / largo + .15); a[i][2] -= z * e; } vy += g; },
     ang: () => Math.hypot(fi, te) * 57.3, lado: () => fi * 57.3, estira() { let m = 0; for (let i = 0; i < N; i++) if (p[i + 1][1] > 0) m = Math.max(m, Math.hypot(...p[i].map((v, k) => v - p[i + 1][k])) / (PASO * u)); return m; },
+    // recién pintado: ¿hay cadena arriba y dije abajo?
+    vacio(c, h) { const k = lienzo.height / AL, pinta = (y, a) => { const n = Math.max(1, Math.round(a * k)), b = new Uint8Array(lienzo.width * n * 4); gl.readPixels(0, Math.max(0, lienzo.height - Math.round(y * k) - n), lienzo.width, n, gl.RGBA, gl.UNSIGNED_BYTE, b); for (let i = 3; i < b.length; i += 4) if (b[i] > 200) return true; return false; }; return gl.isContextLost() || !pinta(0, Math.max(4, c)) || !pinta(c + h * .3, h * .5); },
     foto(h) { dibuja(h, true); return lienzo.toDataURL('image/png'); }, lista: null
   };
   im.src = relieve;
