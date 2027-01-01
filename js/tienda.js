@@ -51,13 +51,13 @@ $('#gir').addEventListener('scroll',()=>centra(),{passive:true});
 
 /* colección */
 let fil={},todo=false;const cumple=p=>(!fil.c||p.c==fil.c);
-function pinta(){const L=P.filter(cumple),f=fil.c;$('#tp').textContent=f||'Ropa';$('#fq').innerHTML=f?'<button class="ln" data-todo>Ver toda la ropa</button>':'';const c=f||todo?L.length:4;$('#gr').innerHTML=L.slice(0,c).map(p=>carta(p)).join('');$('#vt').hidden=L.length<=c;$('#prendas').hidden=!P.length}
+function pinta(){const L=P.filter(cumple),f=fil.c;$('#tp').textContent=f||'Tienda';$('#fq').innerHTML=f?'<button class="ln" data-todo>Ver toda la tienda</button>':'';const c=f||todo?L.length:4;$('#gr').innerHTML=L.slice(0,c).map(p=>carta(p)).join('');$('#vt').hidden=L.length<=c;$('#prendas').hidden=!P.length}
 /* lo que aún no se ve entra suave cuando le toca; lo que ya está a la vista no se mueve */
 const llega='IntersectionObserver'in window&&!calma?new IntersectionObserver(L=>L.forEach(e=>{if(!e.isIntersecting&&e.boundingClientRect.top>0)return;const x=e.target;llega.unobserve(x);x.classList.add('ok');setTimeout(()=>x.classList.remove('ent','ok'),1700)}),{rootMargin:'0px 0px -5% 0px'}):null;
 function suave(){if(llega)$$('#cir a,#drop a,.ti,#des,.anc,.fra,#gir,.ins,#gr .pz,.dts>div').forEach(x=>{if(x.classList.contains('ent')||x.getBoundingClientRect().top<innerHeight)return;const k=x.matches('#cir a,#gr .pz')?[...x.parentNode.children].indexOf(x)%(x.matches('.pz')?2:6):0;x.style.setProperty('--r2',k*.1+'s');x.classList.add('ent');llega.observe(x)})}
 const filtra=(f,t)=>{fil=f;todo=!!t;pinta();casa('prendas')};
 $('#vt').onclick=()=>{todo=true;const n=$$('#gr .pz').length;pinta();suave();const a=$$('#gr .no')[n];if(a)a.focus({preventScroll:true})};
-$('#vd').onclick=()=>casa(P.some(p=>p.drop)?'drop':'prendas');$('#ba').onclick=()=>$('#cir').scrollIntoView();
+$('#vd').onclick=()=>casa(P.some(p=>p.drop)?'drop':'prendas');$('#ba').onclick=()=>casa('prendas');
 document.addEventListener('click',e=>{const t=e.target,b=t.closest('[data-p],[data-mas],[data-c],[data-todo],[data-x]');if(t.tagName=='DIALOG')return t.close();if(!b)return;const d=b.dataset;
  if('x' in d){b.closest('dialog').close();return}if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
  if(d.mas)return rapida(d.mas);if('todo' in d)return filtra({},true);if(d.c)return filtra({c:d.c});const p=P.find(p=>p.id==d.p);if(!p)return;const D=b.closest('dialog');if(D)D.close();if(!bo.classList.contains('pv'))yCasa=scrollY;history.pushState(null,'',dir(p));ruta()});
@@ -128,12 +128,12 @@ function ticket(p){const d=$('#bo');d.innerHTML=`<div class="x"><span>Falta un p
 $('#bb').onclick=()=>{cierra();bolsa()};guarda();
 
 /* menú: la cadena baja hasta la opción donde estás */
-const M=[['Nuevo','drop'],['Ropa','prendas'],['Marca','marca'],['Tallas','ayuda','d-talla'],['Envíos','ayuda','d-envio']];
+const M=[['Tienda','prendas'],['Nuevo','drop'],['Marca','marca'],['Tallas','ayuda','d-talla'],['Envíos','ayuda','d-envio']];
 $('#menu').innerHTML=`<div id="hilo"><img src="img/dije.webp" alt=""></div>`+M.map((m,k)=>`<button class="op" data-m="${k}">${m[0]}</button>`).join('')+`<div class="pie"><a href="#" target="_blank" rel="noopener">Instagram</a><a href="#" id="wm">WhatsApp</a></div>`;
 $('#pm').innerHTML=M.slice(0,3).map((m,k)=>`<button data-m="${k}">${m[0]}</button>`).join('');
 $('#wm').onclick=e=>{e.preventDefault();wa('Hola, vengo de la web de Dripping Life Style.')};
 let ab=false,tm;const op=$$('#menu .op'),marca=k=>{op.forEach((o,j)=>o.classList.toggle('s',j==k));const y=$('#bm').getBoundingClientRect().bottom-4;$('#hilo').style.top=y+'px';$('#hilo').style.height=ab?Math.max(12,op[k].offsetTop+op[k].offsetHeight/2-22-y)+'px':'0px'};
-const donde=()=>{if(bo.classList.contains('pv'))return 1;let k=0,b=-1e9;M.forEach((m,j)=>{const x=$('#'+m[1]);if(m[2]||x.hidden)return;const y=x.getBoundingClientRect().top;if(y<innerHeight*.5&&y>b){b=y;k=j}});return k};
+const donde=()=>{if(bo.classList.contains('pv'))return 0;let k=0,b=-1e9;M.forEach((m,j)=>{const x=$('#'+m[1]);if(m[2]||x.hidden)return;const y=x.getBoundingClientRect().top;if(y<innerHeight*.5&&y>b){b=y;k=j}});return k};
 function pon(v){ab=v;bo.classList.toggle('abre',v);$('main').inert=v;$('footer').inert=v;bo.style.overflow=v?'hidden':'';$('#bm').setAttribute('aria-expanded',v);$('#bm').setAttribute('aria-label',v?'Cerrar menú':'Abrir menú');clearTimeout(tm);const h=$('#hilo');if(v&&!calma){h.classList.add('cae');marca(donde());h.style.height='0px';h.offsetHeight;const u=op[op.length-1],y=h.offsetTop;h.style.height=u.offsetTop+u.offsetHeight/2-22-y+'px';tm=setTimeout(()=>{h.classList.remove('cae');marca(donde())},1350)}else{h.classList.remove('cae');marca(donde())}}
 function cierra(){if(ab)pon(false)}$('#bm').onclick=()=>pon(!ab);$('#velo').onclick=cierra;addEventListener('keydown',e=>e.key=='Escape'&&cierra());
 const va3=k=>{cierra();const m=M[k];if(m[1]=='prendas'){fil={};pinta()}if(m[2]){$('#'+m[2]).open=true;$('#'+m[2]).scrollIntoView({block:'center'})}else casa(m[1]=='drop'&&$('#drop').hidden?'prendas':m[1])};
