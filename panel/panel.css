@@ -36,3 +36,5 @@ dialog{border:0;background:#fff;color:inherit;width:100%;height:100dvh;max-width
 #av{position:fixed;z-index:60;left:50%;bottom:86px;translate:-50% 0;background:#111;color:#fff;font-weight:700;padding:13px 20px;max-width:92vw;width:max-content;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}#av.o{opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{body>*:not(dialog),.x,.acc{display:none!important}dialog{position:static;width:100%;height:auto;overflow:visible}.tbo{background:#fff;padding:0}.tk:before,.tk:after{display:none}}
+
+.cn{display:grid;gap:14px;border-top:1px solid var(--l);padding:20px 0 24px}#cn:empty{display:none}fieldset h3{font-size:17px;margin:12px 0 0}

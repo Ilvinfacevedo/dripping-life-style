@@ -14,7 +14,7 @@ const carta=(p,s='')=>`<article class="pz"><div class="f"><a href="${esc(dir(p))
    Si la de arriba tarda más de 1.2 s, las de abajo no la esperan */
 const enVista=e=>{const r=e.getBoundingClientRect();return r.width&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};let cola=0;
 function orden(){clearTimeout(cola);const t=performance.now();let espera=0,n=0;for(const x of $$('.fo:not(.v)')){if(!x.dl){if(enVista(x)&&t-x.d0<6000)espera=1;continue}if(espera&&t-x.dl<1200)continue;const k=enVista(x)?n++*90:0;x.classList.add('v');x.style.transitionDelay=k+'ms';setTimeout(()=>{x.style.transitionDelay='';x.parentNode&&x.parentNode.classList.remove('esp2');x.classList.remove('fo','v')},k+800)}if($('.fo:not(.v)')&&espera)cola=setTimeout(orden,250)}
-function aguarda(x){if(x.d0||x.closest('.hero,#cuelga,#hilo'))return;x.d0=performance.now();if(x.complete&&x.naturalWidth)return;x.classList.add('fo');x.parentNode.matches('.f>a,.ban a,.cir span,.anc,.gir>*,.fig a,.min button,#rs a')&&x.parentNode.classList.add('esp2');const l=()=>{x.dl=performance.now();orden()};x.addEventListener('load',l,{once:true});x.addEventListener('error',l,{once:true})}
+function aguarda(x){if(x.d0||x.closest('.hero,#cuelga,#hilo'))return;x.d0=performance.now();if(x.complete&&x.naturalWidth)return;x.classList.add('fo');x.parentNode.matches('.f>a,.ban a,.cir span,.anc,.gir>*,.min button,#rs a')&&x.parentNode.classList.add('esp2');const l=()=>{x.dl=performance.now();orden()};x.addEventListener('load',l,{once:true});x.addEventListener('error',l,{once:true})}
 $$('main img').forEach(aguarda);new MutationObserver(L=>L.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType==1){if(n.tagName=='IMG')aguarda(n);n.querySelectorAll('img').forEach(aguarda)}}))).observe(bo,{childList:true,subtree:true});
 
 /* barra de avisos */
@@ -24,7 +24,6 @@ $$('#aviso button').forEach((b,k)=>b.onclick=()=>aviso(k?1:-1));
 /* pone en la página lo que viene del panel */
 function publico(d){CFG={...CFG,...d};const ig=enlace(CFG.instagram),g=enlace(CFG.grupo)||ig;$('#gp').hidden=!g;$('#gp').href=g;const m=$('#menu .pie a');if(m){m.hidden=!ig;m.href=ig}const f=enlace(CFG.portada)||'img/portada-negra.webp',h=$('.hero .ft');if(h.getAttribute('src')!=f)h.src=f}
 const TIPOS=['pantalones','overoles','shorts','hoodies'],lis=(a,f)=>(Array.isArray(a)?a:[]).map(x=>typeof x=='string'?{f:x,t:''}:x).filter(x=>x&&enlace(x.f)).slice(0,f);
-const usuario=()=>((enlace(CFG.instagram).match(/instagram\.com\/([\w.]+)/)||[])[1]||'');
 /* más fotos de estas dos; si subes otras en el panel, salen las tuyas */
 const FOTOS2={'Script Gris':['img/gris2.webp','img/grisd.webp'],'Script Rosa':['img/rosa2.webp','img/rosad.webp']};
 /* las ocho fotos del arranque, rehechas: centradas y con mejor recorte. Si cambias la foto en el panel, sale la tuya */
@@ -34,14 +33,13 @@ const ojo='IntersectionObserver'in window?new IntersectionObserver(L=>L.forEach(
 function monta(d){publico(d);P=d.productos.map(p=>{const f=p.fotos.filter(enlace).map(mejor);return{...p,f:p.f||{},fotos:f.length==1?[...f,...(FOTOS2[p.n]||[])]:f}});
  AV=[...(CFG.ejemplo?['Precios y envíos de ejemplo.']:[]),...(Array.isArray(CFG.avisos)?CFG.avisos:['Paga al recibir o por transferencia','Pide por WhatsApp','Envíos a todo el país'])].filter(Boolean);aviso();
  $('.hero h1').textContent=CFG.titulo||'';$('.hero p').textContent=CFG.frase||'';$('#vd').textContent=CFG.boton||'Ver';$('#marca h2').textContent=CFG.marcaTitulo||'';$('#marca p').textContent=CFG.marcaTexto||'';
- const cs=[...new Set(P.map(p=>p.c).filter(Boolean))];$('#cir').hidden=!cs.length;$('#cir').innerHTML=cs.map(c=>{const u=enlace((CFG.circulos||{})[c]),k=limpia(c),q=P.find(p=>p.c==c&&p.fotos.length);return`<a href="#prendas" data-c="${esc(c)}"><span>${u?`<img class="ll" src="${esc(u)}" alt="">`:TIPOS.includes(k)?`<img class="ll" src="img/c-${k}.webp" alt="">`:q?`<img class="ll" src="${esc(q.fotos[0])}" alt="">`:''}</span>${esc(c)}</a>`}).join('');
+ const cs=[...new Set(P.map(p=>p.c).filter(Boolean))],mios=misC().filter(x=>P.some(p=>x.p.includes(p.id)));$('#cir').hidden=!cs.length&&!mios.length;$('#cir').innerHTML=cs.map(c=>{const u=enlace((CFG.circulos||{})[c]),k=limpia(c),q=P.find(p=>p.c==c&&p.fotos.length);return`<a href="#prendas" data-c="${esc(c)}"><span>${u?`<img class="ll" src="${esc(u)}" alt="">`:TIPOS.includes(k)?`<img class="ll" src="img/c-${k}.webp" alt="">`:q?`<img class="ll" src="${esc(q.fotos[0])}" alt="">`:''}</span>${esc(c)}</a>`}).join('')+mios.map(x=>{const q=P.find(p=>x.p.includes(p.id)&&p.fotos.length),u=enlace(x.f)||q&&q.fotos[0];return`<a href="#prendas" data-g="${esc(x.n)}"><span>${u?`<img class="ll" src="${esc(u)}" alt="">`:''}</span>${esc(x.n)}</a>`}).join('');
  const D=P.filter(p=>p.drop&&p.fotos.length);$('#drop').hidden=!D.length;$('#drop').innerHTML=D.map(p=>`<a href="${esc(dir(p))}" data-p="${p.id}">${im(p)}<div><h2>${esc(p.n)}</h2><span class="btn cre">Ver prenda</span></div></a>`).join('');
  /* "Lo más pedido" solo sale cuando hay ventas confirmadas de verdad */
  const top=P.filter(p=>p.top).sort((a,b)=>a.top-b.top),de=[...top,...P.filter(p=>!p.top&&!p.drop),...P.filter(p=>!p.top&&p.drop)].slice(0,6);$('#destacado').hidden=!de.length;$('#destacado h2').textContent=top.length?'Lo más pedido':'Destacado';$('#des').innerHTML=de.map(p=>carta(p,p.top&&p.top<4?'Más pedido':p.drop?'Nuevo':'')).join('');
  const an=enlace(CFG.ancha)||'img/ancha.webp',ai=$('.anc img');if(ai.getAttribute('src')!=an)ai.src=an;
  const ga=lis(CFG.galeria,8),gp=P.filter(p=>p.fotos.length&&!p.drop),gi=ga.length?ga.map(x=>`<div>${medio(x)}</div>`):gp.slice(-5).map(p=>`<a href="${esc(dir(p))}" data-p="${p.id}">${im(p)}</a>`);$('#gir').hidden=!gi.length;if(ojo)ojo.disconnect();$('#gir').innerHTML=gi.join('');$$('#gir video').forEach(v=>{if(ojo)ojo.observe(v);if(calma||!ojo)v.controls=true});centra(gi.length>2?1:0);const cm=String(CFG.cambios||'').trim();$('#d-cambio').hidden=!cm;$('#d-cambio p').textContent=cm;
- const ig=enlace(CFG.instagram),us2=usuario(),fi=lis(CFG.igFotos,4),ph=fi.length?fi:[{f:'img/rosad.webp'},{f:'img/grisd.webp'}];$('#ins').hidden=!ig;const bi=$('#ins .btn');bi.href=ig;bi.textContent=us2?'Seguir a @'+us2:'Seguir en Instagram';$('#fig').className='fig'+(ph.length<3?' dos2':'');$('#fig').innerHTML=ph.map(x=>`<a href="${esc(ig)}" target="_blank" rel="noopener" aria-label="Ver en Instagram">${x.t?`<span class="u">${esc(x.t)}</span>`:''}<img class="g" src="${esc(x.f)}" alt="" loading="lazy"></a>`).join('');
- $('#tz').innerHTML=zonas();const R={instagram:ig,whatsapp:telWa(CFG.whatsapp)?'https://wa.me/'+telWa(CFG.whatsapp):'',tiktok:enlace(CFG.tiktok),facebook:enlace(CFG.facebook)};$('#red').innerHTML=Object.entries(R).filter(x=>x[1]).map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${RED[k][0]}">${sv(RED[k][1],24,24)}</a>`).join('');
+ $('#tz').innerHTML=zonas();const R={instagram:enlace(CFG.instagram),whatsapp:telWa(CFG.whatsapp)?'https://wa.me/'+telWa(CFG.whatsapp):'',tiktok:enlace(CFG.tiktok),facebook:enlace(CFG.facebook)};$('#red').innerHTML=Object.entries(R).filter(x=>x[1]).map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${RED[k][0]}">${sv(RED[k][1],24,24)}</a>`).join('');
  if(!P.some(cumple))fil={};pinta();suave();
  B=B.map(b=>{const p=P.find(p=>p.id==b.id),t=p&&p.t.find(t=>t.t==b.t);return{...b,q:Math.min(b.q,t?t.q:0)}}).filter(b=>b.q>0);if(!CFG.envios[F.zona])F.zona=0;guarda();ruta(true)}
 const zonas=()=>CFG.envios.map(([z,p])=>`<tr><td>${esc(z)}</td><td>${p==null?'Se cotiza':rd(p)}</td></tr>`).join('');
@@ -50,17 +48,18 @@ function centra(k){const g=$('#gir'),H=[...g.children];if(!H.length)return;if(k!
 $('#gir').addEventListener('scroll',()=>centra(),{passive:true});
 
 /* colección */
-let fil={},todo=false;const cumple=p=>(!fil.c||p.c==fil.c);
-function pinta(){const L=P.filter(cumple),f=fil.c;$('#tp').textContent=f||'Tienda';$('#fq').innerHTML=f?'<button class="ln" data-todo>Ver toda la tienda</button>':'';const c=f||todo?L.length:4;$('#gr').innerHTML=L.slice(0,c).map(p=>carta(p)).join('');$('#vt').hidden=L.length<=c;$('#prendas').hidden=!P.length}
+let fil={},todo=false;const cumple=p=>(!fil.c||p.c==fil.c)&&(!fil.g||misC().some(x=>x.n==fil.g&&x.p.includes(p.id)));
+function misC(){return(Array.isArray(CFG.misCirculos)?CFG.misCirculos:[]).filter(x=>x&&x.n&&Array.isArray(x.p))}
+function pinta(){const L=P.filter(cumple),f=fil.c||fil.g;$('#tp').textContent=f||'Tienda';$('#fq').innerHTML=f?'<button class="ln" data-todo>Ver toda la tienda</button>':'';const c=f||todo?L.length:4;$('#gr').innerHTML=L.slice(0,c).map(p=>carta(p)).join('');$('#vt').hidden=L.length<=c;$('#prendas').hidden=!P.length}
 /* lo que aún no se ve entra suave cuando le toca; lo que ya está a la vista no se mueve */
-const llega='IntersectionObserver'in window&&!calma?new IntersectionObserver(L=>L.forEach(e=>{if(!e.isIntersecting&&e.boundingClientRect.top>0)return;const x=e.target;llega.unobserve(x);x.classList.add('ok');setTimeout(()=>x.classList.remove('ent','ok'),1700)}),{rootMargin:'0px 0px -5% 0px'}):null;
-function suave(){if(llega)$$('#cir a,#drop a,.ti,#des,.anc,.fra,#gir,.ins,#gr .pz,.dts>div').forEach(x=>{if(x.classList.contains('ent')||x.getBoundingClientRect().top<innerHeight)return;const k=x.matches('#cir a,#gr .pz')?[...x.parentNode.children].indexOf(x)%(x.matches('.pz')?2:6):0;x.style.setProperty('--r2',k*.1+'s');x.classList.add('ent');llega.observe(x)})}
+const llega='IntersectionObserver'in window&&!calma?new IntersectionObserver(L=>L.forEach(e=>{if(!e.isIntersecting&&e.boundingClientRect.top>0)return;(e.target.matches('#cir a')?$$('#cir a.ent:not(.ok)'):[e.target]).forEach(x=>{llega.unobserve(x);x.classList.add('ok');setTimeout(()=>x.classList.remove('ent','ok'),1700)})}),{rootMargin:'0px 0px -5% 0px'}):null;
+function suave(){if(llega)$$('#cir a,#drop a,.ti,#des,.anc,.fra,#gir,#gr .pz,.dts>div').forEach(x=>{if(x.classList.contains('ent')||x.getBoundingClientRect().top<innerHeight)return;const k=x.matches('#cir a,#gr .pz')?[...x.parentNode.children].indexOf(x)%(x.matches('.pz')?2:6):0;x.style.setProperty('--r2',k*.1+'s');x.classList.add('ent');llega.observe(x)})}
 const filtra=(f,t)=>{fil=f;todo=!!t;pinta();casa('prendas')};
 $('#vt').onclick=()=>{todo=true;const n=$$('#gr .pz').length;pinta();suave();const a=$$('#gr .no')[n];if(a)a.focus({preventScroll:true})};
 $('#vd').onclick=()=>casa(P.some(p=>p.drop)?'drop':'prendas');$('#ba').onclick=()=>casa('prendas');
-document.addEventListener('click',e=>{const t=e.target,b=t.closest('[data-p],[data-mas],[data-c],[data-todo],[data-x]');if(t.tagName=='DIALOG')return t.close();if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const t=e.target,b=t.closest('[data-p],[data-mas],[data-c],[data-g],[data-todo],[data-x]');if(t.tagName=='DIALOG')return t.close();if(!b)return;const d=b.dataset;
  if('x' in d){b.closest('dialog').close();return}if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
- if(d.mas)return rapida(d.mas);if('todo' in d)return filtra({},true);if(d.c)return filtra({c:d.c});const p=P.find(p=>p.id==d.p);if(!p)return;const D=b.closest('dialog');if(D)D.close();if(!bo.classList.contains('pv'))yCasa=scrollY;history.pushState(null,'',dir(p));ruta()});
+ if(d.mas)return rapida(d.mas);if('todo' in d)return filtra({},true);if(d.c)return filtra({c:d.c});if(d.g)return filtra({g:d.g});const p=P.find(p=>p.id==d.p);if(!p)return;const D=b.closest('dialog');if(D)D.close();if(!bo.classList.contains('pv'))yCasa=scrollY;history.pushState(null,'',dir(p));ruta()});
 
 /* página de cada prenda, con su propio enlace */
 let act=null,sel=null,yCasa=0;
