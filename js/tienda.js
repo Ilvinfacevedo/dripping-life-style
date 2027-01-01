@@ -56,7 +56,7 @@ const llega='IntersectionObserver'in window&&!calma?new IntersectionObserver(L=>
 function suave(){if(llega)$$('#cir a,#drop a,.ti,#des,.anc,.fra,#gir,#gr .pz,.dts>div').forEach(x=>{if(x.classList.contains('ent')||x.getBoundingClientRect().top<innerHeight)return;const k=x.matches('#cir a,#gr .pz')?[...x.parentNode.children].indexOf(x)%(x.matches('.pz')?2:6):0;x.style.setProperty('--r2',k*.1+'s');x.classList.add('ent');llega.observe(x)})}
 const filtra=(f,t)=>{fil=f;todo=!!t;pinta();casa('prendas')};
 $('#vt').onclick=()=>{todo=true;const n=$$('#gr .pz').length;pinta();suave();const a=$$('#gr .no')[n];if(a)a.focus({preventScroll:true})};
-$('#vd').onclick=()=>casa(P.some(p=>p.drop)?'drop':'prendas');$('#ba').onclick=()=>casa('prendas');
+$('#vd').onclick=()=>casa(P.some(p=>p.drop)?'drop':'prendas');$('#ba').onclick=()=>casa($('#cir').hidden?'prendas':'cir');
 document.addEventListener('click',e=>{const t=e.target,b=t.closest('[data-p],[data-mas],[data-c],[data-g],[data-todo],[data-x]');if(t.tagName=='DIALOG')return t.close();if(!b)return;const d=b.dataset;
  if('x' in d){b.closest('dialog').close();return}if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();
  if(d.mas)return rapida(d.mas);if('todo' in d)return filtra({},true);if(d.c)return filtra({c:d.c});if(d.g)return filtra({g:d.g});const p=P.find(p=>p.id==d.p);if(!p)return;const D=b.closest('dialog');if(D)D.close();if(!bo.classList.contains('pv'))yCasa=scrollY;history.pushState(null,'',dir(p));ruta()});
